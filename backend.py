@@ -1,4 +1,5 @@
 import os 
+import asyncio
 import certifi
 from dotenv import load_dotenv
 from langgraph.graph.message import add_messages
@@ -10,7 +11,10 @@ from langgraph.graph import StateGraph, START, END
 from langgraph.checkpoint.postgres import PostgresSaver
 from langchain_core.messages import BaseMessage,AnyMessage,HumanMessage,AIMessage,SystemMessage
 from langchain_groq import ChatGroq
-from tools.tavily_tool import tavily_search
+from langchain_google_genai import ChatGoogleGenerativeAI
+
+# from tools.tavily_tool import tavily_search
+from mcp_client_test import tavily_mcp_search
 from tools.flight_tool import search_flights
 load_dotenv()
 
@@ -19,9 +23,16 @@ os.environ["REQUESTS_CA_BUNDLE"] = certifi.where()
 
 DB_URL = os.getenv("DB_URL")
 
-llm = ChatGroq(
-    model="openai/gpt-oss-120b" ,
-    api_key=os.getenv('GROQ_API_KEY') ,
+# llm = ChatGroq(
+#     model="openai/gpt-oss-120b" ,
+#     api_key=os.getenv('GROQ_API_KEY') ,
+# )
+
+llm = ChatGoogleGenerativeAI(
+    api_key = os.getenv("GOOGLE_API_KEY") ,
+    model="gemini-3.1-flash-lite",
+    temperature=0.3,
+    max_tokens=2048
 )
 
 #---------------------- STATE---------------------
@@ -55,7 +66,7 @@ def hotel_agent(state:TravelState)-> dict:
     
     query = f"Best hotel for {state['user_query']}" 
     
-    hotel_results = tavily_search(query=query)
+    hotel_results = asyncio.run(tavily_mcp_search(query))
     
     return {
         "messages" :[
@@ -88,7 +99,8 @@ def itinerary_agent(state: TravelState) -> dict :
     ])
     
     return {
-        "itinerary": response.content,
+        #"itinerary": response.content,
+        "itinerary": get_text_content(response.content),
         "messages": [response],
         "llm_calls": state.get("llm_calls", 0) + 1
     }
@@ -163,6 +175,19 @@ travel_graph = graph.compile(checkpointer=checkpointer)
 
 # Now main function for FASTAPI
 
+def get_text_content(content):
+    if isinstance(content, str):
+        return content
+
+    if isinstance(content, list):
+        return "".join(
+            block.get("text", "") if isinstance(block, dict)
+            else str(block)
+            for block in content
+        )
+
+    return str(content)
+
 def run_travel_agent(user_input : str , thread_id : str | None = None):
     
     if not thread_id : 
@@ -185,7 +210,8 @@ def run_travel_agent(user_input : str , thread_id : str | None = None):
     
     result = travel_graph.invoke(data,config=config)
     
-    final_answer = result["messages"][-1].content
+    #final_answer = result["messages"][-1].content
+    final_answer = get_text_content(result["messages"][-1].content)
     
     return {
     "thread_id": thread_id,
