@@ -23,6 +23,3 @@ def tavily_search(query : str) :
         )
     
     return "\n\n".join(results)
-
-
-print(tavily_search("Where is bangladesh?"))

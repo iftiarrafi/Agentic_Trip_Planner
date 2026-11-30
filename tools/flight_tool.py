@@ -524,8 +524,3 @@ def search_flights(query: str, limit: int = 3):
 
     return f"{route_info}\n\n" + "\n\n---\n\n".join(formatted_flights)
 
-
-# if __name__ == "__main__":
-#     print(search_flights("bd to japan"))
-#     print("\n" + "=" * 80 + "\n")
-#     print(search_flights("all country flight info"))
