@@ -14,8 +14,10 @@ from langchain_groq import ChatGroq
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 # from tools.tavily_tool import tavily_search
-from mcp_client_test import tavily_mcp_search
-from tools.flight_tool import search_flights
+#from tools.flight_tool import search_flights
+
+from mcp_client import tavily_mcp_search , aviation_mcp_call
+
 load_dotenv()
 
 os.environ["SSL_CERT_FILE"] = certifi.where()
@@ -49,17 +51,64 @@ class TravelState(TypedDict):
 #-------------------- Agents ----------------------
 
 # 1. FLight agent
+FLIGHT_AGENT_PROMPT = """
+    You are a travel flight expert.
 
-def flight_agent(state:TravelState)-> dict:
+    User Query:
+    {query}
+
+    Airport Information:
+    {airport_data}
+
+    Airline Information:
+    {airline_data}
+
+    Generate:
+
+    1. Likely departure airport
+    2. Likely arrival airport
+    3. Airlines serving this route
+    4. Typical flight duration
+    5. Estimated airfare range
+    6. Peak season pricing warning
+    7. Booking advice
+
+    Return concise travel guidance.
+"""
+
+def flight_agent(state: TravelState):
     query = state['user_query']
-    flight_data = search_flights(query=query)
+    try:
+        airports = asyncio.run(aviation_mcp_call("list_airports"))
+        
+        airlines = asyncio.run(aviation_mcp_call("list_airlines"))
+        
+        prompt = FLIGHT_AGENT_PROMPT.format(
+            query=query,
+            airport_data=str(airports)[:3000],
+            airline_data=str(airlines)[:3000]
+        )
+        response = llm.invoke([
+            SystemMessage(content="You are an expert travel flight planner."),
+            HumanMessage(content=prompt)
+        ])
+        
+        flight_data = response.content
+        
+    except Exception as e:
+        flight_data = f"Flight information unavailable: {str(e)}"
+    
     return {
-        "messages" :[
-            AIMessage(content="Flight result fetched")
+        "messages": [
+            AIMessage(
+                content="Flight recommendations generated"
+            )
         ],
-        "flight_results" : flight_data,
-        "llm_calls" : state.get("llm_calls" , 0) + 1
+        "flight_results": flight_data,
+        "llm_calls": state.get("llm_calls", 0) + 1
     }
+
+
 # 1. Hotel search agent
 
 def hotel_agent(state:TravelState)-> dict:

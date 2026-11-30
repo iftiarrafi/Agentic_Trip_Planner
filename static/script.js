@@ -36,6 +36,16 @@ function hideError() {
 }
 
 function showResult(answer, threadId) {
+    //     // Ensure answer is always a string
+    // if (Array.isArray(answer)) {
+    //     answer = answer.map(block =>
+    //         typeof block === "object" && block !== null
+    //             ? block.text || ""
+    //             : String(block)
+    //     ).join("\n");
+    // }
+
+    // answer = String(answer ?? "");
     latestAnswerMarkdown = answer;
 
     const resultSection = document.getElementById("resultSection");
