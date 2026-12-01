@@ -1,6 +1,7 @@
 import os 
 import asyncio
 import certifi
+import operator
 from dotenv import load_dotenv
 from langgraph.graph.message import add_messages
 from typing import TypedDict, Annotated
@@ -42,7 +43,7 @@ class TravelState(TypedDict):
     hotel_results : str
     weather_results : str
     itinerary : str
-    llm_calls : int
+    llm_calls : Annotated[int, operator.add]
     
 
 
@@ -102,8 +103,8 @@ def flight_agent(state: TravelState):
                 content="Flight recommendations generated"
             )
         ],
-        "flight_results": flight_data,
-        "llm_calls": state.get("llm_calls", 0) + 1
+        "flight_results": get_text_content(flight_data),
+        "llm_calls": 1
     }
 
 
@@ -119,8 +120,8 @@ def hotel_agent(state:TravelState)-> dict:
         "messages" :[
             AIMessage(content="Hotel Information has been fetched")
         ],
-        "hotel_results" : hotel_results,
-        "llm_calls" : state.get("llm_calls" , 0) + 1
+        "hotel_results" : get_text_content(hotel_results),
+        "llm_calls" : 1
     }
 
 
@@ -158,7 +159,8 @@ def weather_agent(state : TravelState) -> dict :
     
     return {
         "weather_results" : data,
-        "messages" : [AIMessage(content="Weather information fetched")]
+        "messages" : [AIMessage(content="Weather information fetched")],
+        "llm_calls" : 1
     }
     
 
@@ -174,6 +176,8 @@ def itinerary_agent(state: TravelState) -> dict :
         
         hotel results : {state['hotel_results']}
         
+        weather results : {state['weather_results']}
+        
         Make the itinerary practical, budget-aware, and easy to follow.
     """
     
@@ -187,7 +191,7 @@ def itinerary_agent(state: TravelState) -> dict :
         #"itinerary": response.content,
         "itinerary": get_text_content(response.content),
         "messages": [response],
-        "llm_calls": state.get("llm_calls", 0) + 1
+        "llm_calls": 1
     }
     
     
@@ -205,6 +209,9 @@ def final_agent(state: TravelState):
 
         Hotels:
         {state['hotel_results']}
+        
+        Weather:
+        {state['weather_results']}
 
         Itinerary:
         {state['itinerary']}
@@ -231,7 +238,7 @@ def final_agent(state: TravelState):
 
     return {
         "messages": [response],
-        "llm_calls": state.get("llm_calls", 0) + 1
+        "llm_calls": 1
     }
     
     
@@ -245,8 +252,10 @@ graph.add_node("itinerary_agent", itinerary_agent)
 graph.add_node("final_agent", final_agent)
 
 graph.add_edge(START, "flight_agent")
-graph.add_edge("flight_agent", "hotel_agent")
-graph.add_edge("hotel_agent" , "weather_agent")
+graph.add_edge(START, "hotel_agent")
+graph.add_edge(START, "weather_agent")
+graph.add_edge("flight_agent", "itinerary_agent")
+graph.add_edge("hotel_agent" , "itinerary_agent")
 graph.add_edge("weather_agent", "itinerary_agent")
 graph.add_edge("itinerary_agent", "final_agent")
 graph.add_edge("final_agent", END)
