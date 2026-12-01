@@ -1,6 +1,19 @@
-# TourBuddy AI
 
-TourBuddy AI is a FastAPI travel-planning web app. It uses a LangGraph workflow and language model to create trip guidance, with MCP integrations for hotel web search, aviation information, and weather forecasts. The browser UI can display an answer, copy it, or download it as a PDF.
+<p align="center">
+  <img src="images/intro.png" alt="Travle AI" width="100%" />
+</p>
+
+<p align="center">
+  TourBuddy AI is a FastAPI travel-planning Web app
+  <br />
+ It uses a LangGraph workflow and language model to create trip guidance, with MCP integrations for hotel web search, aviation information, and weather forecasts. The browser UI can display an answer, copy it, or download it as a PDF.
+</p>
+
+<p align="center">
+  <a href="https://youtu.be/bkiopin0Dt4">▶ Watch Demo</a>
+</p>
+
+---
 
 ## Features
 
