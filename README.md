@@ -1,7 +1,3 @@
-# TourBuddy AI
-
-.
-
 
 <p align="center">
   <img src="images/intro.png" alt="Travle AI" width="100%" />
