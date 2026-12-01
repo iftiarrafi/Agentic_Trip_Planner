@@ -5,28 +5,109 @@
 
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>TripMate AI</title>
+    <title>TourBuddy AI</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
 
-    <div class="page-bg">
-        <div class="gradient-circle circle-1"></div>
-        <div class="gradient-circle circle-2"></div>
-        <div class="gradient-circle circle-3"></div>
+    <!-- Icon library (used by the floating background) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <defs>
+            <symbol id="i-plane" viewBox="0 0 64 64">
+                <path d="M6 30 58 8 46 56 32 40Z" fill="#60a5fa"/>
+                <path d="M6 30 32 40 58 8Z" fill="#93c5fd"/>
+                <path d="M32 40 36 55 41 45Z" fill="#bfdbfe"/>
+            </symbol>
+
+            <symbol id="i-globe" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" fill="#a7f3d0"/>
+                <g fill="none" stroke="#34d399" stroke-width="3">
+                    <ellipse cx="32" cy="32" rx="11" ry="26"/>
+                    <path d="M6 32h52M10 18h44M10 46h44"/>
+                </g>
+            </symbol>
+
+            <symbol id="i-suitcase" viewBox="0 0 64 64">
+                <path d="M24 20v-6a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v6" fill="none" stroke="#fb923c" stroke-width="4" stroke-linecap="round"/>
+                <rect x="8" y="20" width="48" height="34" rx="7" fill="#fdba74"/>
+                <rect x="20" y="20" width="5" height="34" fill="#fb923c" opacity=".5"/>
+                <rect x="39" y="20" width="5" height="34" fill="#fb923c" opacity=".5"/>
+            </symbol>
+
+            <symbol id="i-compass" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="26" fill="#ddd6fe" stroke="#a78bfa" stroke-width="3"/>
+                <path d="M32 14 40 32 32 50 24 32Z" fill="#8b5cf6" opacity=".85"/>
+                <path d="M32 14 40 32H24Z" fill="#c4b5fd"/>
+                <circle cx="32" cy="32" r="3" fill="#fff"/>
+            </symbol>
+
+            <symbol id="i-camera" viewBox="0 0 64 64">
+                <path d="M22 16 26 10h12l4 6Z" fill="#fb7185"/>
+                <rect x="6" y="16" width="52" height="38" rx="8" fill="#fda4af"/>
+                <circle cx="32" cy="35" r="13" fill="#fff"/>
+                <circle cx="32" cy="35" r="8" fill="#fb7185"/>
+            </symbol>
+
+            <symbol id="i-pin" viewBox="0 0 64 64">
+                <path d="M32 6c-11 0-18 8-18 18 0 13 18 34 18 34s18-21 18-34C50 14 43 6 32 6Z" fill="#f87171"/>
+                <circle cx="32" cy="24" r="7" fill="#fff"/>
+            </symbol>
+
+            <symbol id="i-cloud" viewBox="0 0 96 64">
+                <path d="M24 54a16 16 0 0 1-2-31.9A22 22 0 0 1 64 18a18 18 0 0 1 8 35.8V54Z" fill="#bae6fd"/>
+            </symbol>
+
+            <symbol id="i-balloon" viewBox="0 0 64 80">
+                <path d="M32 4C17 4 8 15 8 28c0 12 9 21 17 27h14c8-6 17-15 17-27C56 15 47 4 32 4Z" fill="#fde68a"/>
+                <path d="M32 4c-8 7-11 16-11 24 0 10 5 19 8 27h6c3-8 8-17 8-27 0-8-3-17-11-24Z" fill="#fbbf24" opacity=".55"/>
+                <path d="M25 55 27 68M39 55 37 68" stroke="#d97706" stroke-width="2" fill="none"/>
+                <rect x="25" y="66" width="14" height="10" rx="2" fill="#f59e0b"/>
+            </symbol>
+
+            <symbol id="i-sun" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="16" fill="#fde047"/>
+                <g stroke="#facc15" stroke-width="4" stroke-linecap="round">
+                    <path d="M32 4v8M32 52v8M4 32h8M52 32h8M12 12l6 6M46 46l6 6M52 12l-6 6M18 46l-6 6"/>
+                </g>
+            </symbol>
+        </defs>
+    </svg>
+
+    <!-- Floating, blurred travel objects -->
+    <div class="page-bg" aria-hidden="true">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+
+        <div class="float" style="--x:6%;  --y:12%; --s:92px;  --b:3px; --d:16s; --delay:0s;  --rot:-12deg; --dx:18px;"><svg><use href="#i-plane"/></svg></div>
+        <div class="float" style="--x:84%; --y:10%; --s:110px; --b:5px; --d:20s; --delay:-4s; --rot:8deg;   --dx:-14px;"><svg><use href="#i-globe"/></svg></div>
+        <div class="float" style="--x:90%; --y:46%; --s:84px;  --b:2px; --d:18s; --delay:-7s; --rot:10deg;  --dx:-10px;"><svg><use href="#i-suitcase"/></svg></div>
+        <div class="float" style="--x:3%;  --y:52%; --s:100px; --b:6px; --d:22s; --delay:-2s; --rot:-8deg;  --dx:14px;"><svg><use href="#i-compass"/></svg></div>
+        <div class="float" style="--x:12%; --y:82%; --s:78px;  --b:3px; --d:17s; --delay:-9s; --rot:6deg;   --dx:12px;"><svg><use href="#i-camera"/></svg></div>
+        <div class="float" style="--x:76%; --y:80%; --s:70px;  --b:2px; --d:15s; --delay:-5s; --rot:-6deg;  --dx:-12px;"><svg><use href="#i-pin"/></svg></div>
+        <div class="float" style="--x:46%; --y:4%;  --s:150px; --b:8px; --d:26s; --delay:-11s;--rot:0deg;   --dx:30px;"><svg viewBox="0 0 96 64"><use href="#i-cloud"/></svg></div>
+        <div class="float" style="--x:60%; --y:90%; --s:140px; --b:7px; --d:24s; --delay:-6s; --rot:0deg;   --dx:-26px;"><svg viewBox="0 0 96 64"><use href="#i-cloud"/></svg></div>
+        <div class="float" style="--x:30%; --y:70%; --s:96px;  --b:9px; --d:21s; --delay:-8s; --rot:4deg;   --dx:10px;"><svg viewBox="0 0 64 80"><use href="#i-balloon"/></svg></div>
+        <div class="float" style="--x:68%; --y:28%; --s:64px;  --b:10px;--d:19s; --delay:-3s; --rot:0deg;   --dx:-8px;"><svg><use href="#i-sun"/></svg></div>
+
+        <!-- A paper plane that slowly crosses the page -->
+        <div class="drift"><svg><use href="#i-plane"/></svg></div>
     </div>
 
     <main class="app-container">
 
         <section class="hero-section">
             <div class="badge">
-                ✈️ TripMate AI — A Multi-Agent Travel Planner with LangGraph
+                TourBuddy AI — A Multi Agent Tour Planner built with MCP Servers
             </div>
 
             <h1>
-                Plan Your Perfect Trip with AI
+                Plan your perfect trip with AI
             </h1>
 
             <p>
